@@ -72,26 +72,15 @@ store( 'create-block', {
 			const tagId = e.target.value;
 			const url = new URL( window.location );
 
-			const existingTags = url.searchParams.get( ctx.tagsQueryVar );
-
-			// Create an array out of existing tag IDs from URL.
-			const tagIds = existingTags
-				? existingTags.split( ',' ).map( ( id ) => id.trim() )
-				: [];
-
-			// Toggle tag ID in array.
-			if ( ! tagIds.includes( tagId ) ) {
-				tagIds.push( tagId );
+			if ( ctx.selectedTags.includes( tagId ) ) {
+				ctx.selectedTags.splice( ctx.selectedTags.indexOf( tagId ), 1 );
 			} else {
-				tagIds.splice( tagIds.indexOf( tagId ), 1 );
+				ctx.selectedTags.push( tagId );
 			}
 
 			// Update URL with new tag IDs and reset pagination.
-			url.searchParams.set( ctx.tagsQueryVar, tagIds.join( ',' ) );
+			url.searchParams.set( ctx.tagsQueryVar, ctx.selectedTags.join( ',' ) );
 			url.searchParams.set( ctx.pageQueryVar, 1 );
-
-			// Update local context.
-			ctx.selectedTags = tagIds;
 
 			const { actions } = yield import(
 				'@wordpress/interactivity-router'
